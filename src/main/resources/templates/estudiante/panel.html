@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis asesorías | Reservas ICPNA</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"><script defer th:src="@{/js/app.js}"></script>
+</head>
+<body class="dashboard-page">
+  <div th:replace="~{fragments/ui :: sidebar('estudiantes')}"></div><button class="sidebar-overlay" data-sidebar-overlay></button>
+  <main class="dashboard-main">
+    <header class="dashboard-header"><button class="mobile-menu" data-sidebar-open>☰</button><div><span>Mis asesorías ICPNA</span><h1 th:text="${estudiante.nombreCompleto()}">Estudiante</h1><p>Consulta horarios, reserva un cupo y gestiona tus próximas citas.</p></div><div class="avatar" th:text="${#strings.substring(estudiante.nombres,0,1)}">E</div></header>
+    <div class="dashboard-content">
+      <div th:replace="~{fragments/ui :: alerts}"></div>
+      <section class="stats-grid">
+        <article class="stat"><i>▦</i><div><small>Horarios encontrados</small><strong th:text="${#lists.size(horarios)}">0</strong></div></article>
+        <article class="stat"><i>✓</i><div><small>Reservas activas</small><strong th:text="${reservasActivas}">0</strong></div></article>
+        <article class="stat"><i>◷</i><div><small>Historial</small><strong th:text="${#lists.size(reservas)}">0</strong></div></article>
+        <article class="stat"><i>↻</i><div><small>Reprogramaciones</small><strong>Disponibles</strong></div></article>
+      </section>
+
+      <section class="panel">
+        <header class="panel-header"><div><h2>Horarios disponibles</h2><p>Filtra la oferta y separa un cupo sin cruces.</p></div></header>
+        <div class="panel-body">
+          <form class="filter-grid" th:action="@{|/estudiantes/${estudiante.idEstudiante}|}" method="get">
+            <label>Fecha<input type="date" name="fecha" th:value="${fechaFiltro}"></label>
+            <label>Sede<input name="sede" th:value="${sedeFiltro}" placeholder="Ej. Lima Centro"></label>
+            <label>Tipo<select name="tipo"><option value="">Todos</option><option value="SPEAKING" th:selected="${tipoFiltro != null and tipoFiltro.name() == 'SPEAKING'}">Speaking</option><option value="WRITING" th:selected="${tipoFiltro != null and tipoFiltro.name() == 'WRITING'}">Writing</option><option value="ADMINISTRATIVA" th:selected="${tipoFiltro != null and tipoFiltro.name() == 'ADMINISTRATIVA'}">Administrativa</option></select></label>
+            <label>Modalidad<select name="modalidad"><option value="">Todas</option><option value="PRESENCIAL" th:selected="${modalidadFiltro != null and modalidadFiltro.name() == 'PRESENCIAL'}">Presencial</option><option value="VIRTUAL" th:selected="${modalidadFiltro != null and modalidadFiltro.name() == 'VIRTUAL'}">Virtual</option></select></label>
+            <button class="button button-primary filter-button" type="submit">Aplicar filtros</button>
+          </form>
+          <div class="schedule-grid" th:if="${!#lists.isEmpty(horarios)}">
+            <article class="schedule-card" th:each="horario : ${horarios}">
+              <div class="date-box"><strong th:text="${#numbers.formatInteger(horario.fecha.dayOfMonth,2)}">22</strong><small th:text="${horario.fecha.month}">JUL</small></div>
+              <div class="schedule-info"><h3 th:text="|${horario.tipoAsesoria} · ${horario.fecha}|">Speaking</h3><p><span th:text="|◷ ${horario.horaInicio} – ${horario.horaFin}|">Hora</span><span th:text="|⌖ ${horario.sede}|">Sede</span><span th:text="|▣ ${horario.modalidad}|">Modalidad</span><span th:text="|♙ ${horario.asesor.nombreCompleto()}|">Asesor</span></p></div>
+              <form class="schedule-action" th:action="@{|/estudiantes/${estudiante.idEstudiante}/reservas|}" method="post">
+                <input type="hidden" name="horarioId" th:value="${horario.idHorario}">
+                <input name="observacion" maxlength="500" placeholder="Tema opcional">
+                <small th:text="|${horario.cuposDisponibles} de ${horario.cuposTotales} cupos|">Cupos</small>
+                <button class="button button-primary button-small" type="submit">Reservar</button>
+              </form>
+            </article>
+          </div>
+          <div class="empty-state" th:if="${#lists.isEmpty(horarios)}"><i>▦</i><strong>No hay horarios con estos filtros</strong><p>Prueba otra fecha, sede o modalidad.</p></div>
+        </div>
+      </section>
+
+      <section class="panel panel-spaced">
+        <header class="panel-header"><div><h2>Mis reservas</h2><p>Consulta, cancela o reprograma tus asesorías.</p></div></header>
+        <div class="panel-body">
+          <div class="reservation-list" th:if="${!#lists.isEmpty(reservas)}">
+            <article class="reservation-row" th:each="reserva : ${reservas}">
+              <div><h3 th:text="|${reserva.horario.tipoAsesoria} · ${reserva.horario.fecha}|">Asesoría</h3><p th:text="|${reserva.horario.horaInicio}–${reserva.horario.horaFin} · ${reserva.horario.sede} · ${reserva.horario.asesor.nombreCompleto()}|">Detalle</p></div>
+              <div class="row-actions"><span class="status" th:classappend="| status-${#strings.toLowerCase(reserva.estado)}|" th:text="${reserva.estado}">Estado</span></div>
+              <form class="inline-form" th:if="${reserva.estaActiva()}" th:action="@{|/estudiantes/${estudiante.idEstudiante}/reservas/${reserva.idReserva}/reprogramar|}" method="post">
+                <select name="nuevoHorarioId" required><option value="">Nuevo horario</option><option th:each="opcion : ${horarios}" th:if="${opcion.idHorario != reserva.horario.idHorario}" th:value="${opcion.idHorario}" th:text="|${opcion.fecha} · ${opcion.horaInicio} · ${opcion.sede}|">Horario</option></select>
+                <button class="button button-ghost button-small" type="submit">Reprogramar</button>
+              </form>
+              <form th:if="${reserva.estaActiva()}" th:action="@{|/estudiantes/${estudiante.idEstudiante}/reservas/${reserva.idReserva}/cancelar|}" method="post" data-confirm="¿Deseas cancelar esta reserva?">
+                <button class="button button-danger button-small" type="submit">Cancelar</button>
+              </form>
+            </article>
+          </div>
+          <div class="empty-state" th:if="${#lists.isEmpty(reservas)}"><i>✓</i><strong>Aún no tienes reservas</strong><p>Selecciona un horario disponible.</p></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

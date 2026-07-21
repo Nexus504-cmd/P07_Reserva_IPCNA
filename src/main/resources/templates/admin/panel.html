@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administración | Reservas ICPNA</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"><script defer th:src="@{/js/app.js}"></script>
+</head>
+<body class="dashboard-page">
+  <div th:replace="~{fragments/ui :: sidebar('administracion')}"></div><button class="sidebar-overlay" data-sidebar-overlay></button>
+  <main class="dashboard-main">
+    <header class="dashboard-header"><button class="mobile-menu" data-sidebar-open>☰</button><div><span>Administración de reservas</span><h1>Control general del servicio</h1><p>Consulta los principales indicadores de atención académica del ICPNA.</p></div><div class="avatar">AD</div></header>
+    <div class="dashboard-content">
+      <div th:replace="~{fragments/ui :: alerts}"></div>
+      <section class="stats-grid">
+        <article class="stat"><i>♙</i><div><small>Usuarios</small><strong th:text="${indicadores.usuarios}">0</strong></div></article>
+        <article class="stat"><i>●</i><div><small>Estudiantes</small><strong th:text="${indicadores.estudiantes}">0</strong></div></article>
+        <article class="stat"><i>▦</i><div><small>Reservas</small><strong th:text="${indicadores.reservas}">0</strong></div></article>
+        <article class="stat"><i>✓</i><div><small>Tasa de asistencia</small><strong th:text="|${indicadores.tasaAsistencia}%|">0%</strong></div></article>
+      </section>
+      <section class="panel">
+        <header class="panel-header"><div><h2>Indicadores operativos</h2><p>Resumen de horarios, reservas y atenciones registradas.</p></div></header>
+        <div class="panel-body metric-grid">
+          <article><small>Horarios</small><strong th:text="${indicadores.horarios}">0</strong></article><article><small>Asesores</small><strong th:text="${indicadores.asesores}">0</strong></article><article><small>Confirmadas</small><strong th:text="${indicadores.confirmadas}">0</strong></article>
+          <article><small>Canceladas</small><strong th:text="${indicadores.canceladas}">0</strong></article><article><small>Atendidas</small><strong th:text="${indicadores.atendidas}">0</strong></article><article><small>Inasistencias</small><strong th:text="${indicadores.inasistencias}">0</strong></article>
+        </div>
+      </section>
+      <section class="panel panel-spaced">
+        <header class="panel-header"><div><h2>Reportes del servicio</h2><p>Exporta información de uso, demanda o asistencia.</p></div><div class="report-actions"><a class="button button-primary button-small" th:href="@{/administracion/reportes/exportar(tipo='USO')}">↓ Uso</a><a class="button button-ghost button-small" th:href="@{/administracion/reportes/exportar(tipo='DEMANDA')}">↓ Demanda</a><a class="button button-ghost button-small" th:href="@{/administracion/reportes/exportar(tipo='ASISTENCIA')}">↓ Asistencia</a></div></header>
+        <div class="panel-body item-list">
+          <article class="management-row" th:each="reporte : ${reportesRecientes}"><div><h3 th:text="|Reporte de ${reporte.tipoReporte}|">Reporte</h3><p th:text="${reporte.descripcion}">Descripción</p><small th:text="|Generado: ${reporte.fechaGeneracion}|">Fecha</small></div><span class="status status-atendida">EXPORTADO</span></article>
+          <div class="empty-state" th:if="${#lists.isEmpty(reportesRecientes)}"><strong>Aún no se han generado reportes</strong><p>Selecciona uno de los formatos disponibles.</p></div>
+        </div>
+      </section>
+      <section class="panel panel-spaced">
+        <header class="panel-header"><div><h2>Gestión de usuarios</h2><p>Registra y actualiza los perfiles que participan en el servicio de reservas.</p></div></header>
+        <div class="panel-body create-user-box"><form th:action="@{/administracion/usuarios}" method="post"><label>Nuevo usuario<input name="username" required maxlength="50" autocomplete="off" placeholder="Ej. coordinacion.lima"></label><label>Contraseña inicial<input name="contrasena" type="password" required minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></label><label>Rol<select name="rol"><option value="ADMINISTRADOR">Administrador</option><option value="COORDINADOR">Coordinador</option><option value="PERSONAL_ADMINISTRATIVO">Personal administrativo</option></select></label><button class="button button-primary" type="submit">Registrar usuario</button></form></div>
+        <div class="panel-body table-wrap"><table class="data-table"><thead><tr><th>Usuario</th><th>Fecha de creación</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody><tr th:each="usuario : ${usuarios}">
+            <td><strong th:text="${usuario.username}">Usuario</strong></td><td th:text="${usuario.fechaCreacion}">Fecha</td>
+            <td colspan="3"><div class="user-actions"><form th:action="@{|/administracion/usuarios/${usuario.idUsuario}|}" method="post"><select name="rol"><option value="ESTUDIANTE" th:selected="${usuario.rol.name() == 'ESTUDIANTE'}">Estudiante</option><option value="COORDINADOR" th:selected="${usuario.rol.name() == 'COORDINADOR'}">Coordinador</option><option value="PERSONAL_ADMINISTRATIVO" th:selected="${usuario.rol.name() == 'PERSONAL_ADMINISTRATIVO'}">Personal administrativo</option><option value="ADMINISTRADOR" th:selected="${usuario.rol.name() == 'ADMINISTRADOR'}">Administrador</option></select><select name="estado"><option value="ACTIVO" th:selected="${usuario.estado.name() == 'ACTIVO'}">Activo</option><option value="INACTIVO" th:selected="${usuario.estado.name() == 'INACTIVO'}">Inactivo</option><option value="BLOQUEADO" th:selected="${usuario.estado.name() == 'BLOQUEADO'}">Bloqueado</option></select><button class="button button-primary button-small" type="submit">Guardar</button></form><form th:action="@{|/administracion/usuarios/${usuario.idUsuario}/desactivar|}" method="post" data-confirm="¿Desactivar este usuario?"><button class="button button-danger button-small" type="submit">Desactivar</button></form><form th:action="@{|/administracion/usuarios/${usuario.idUsuario}/eliminar|}" method="post" data-confirm="¿Eliminar definitivamente este usuario?"><button class="button button-ghost button-small" type="submit">Eliminar</button></form></div></td>
+          </tr></tbody>
+        </table></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

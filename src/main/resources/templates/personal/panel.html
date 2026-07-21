@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de asistencia | Reservas ICPNA</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"><script defer th:src="@{/js/app.js}"></script>
+</head>
+<body class="dashboard-page">
+  <div th:replace="~{fragments/ui :: sidebar('asistencias')}"></div><button class="sidebar-overlay" data-sidebar-overlay></button>
+  <main class="dashboard-main">
+    <header class="dashboard-header"><button class="mobile-menu" data-sidebar-open>☰</button><div><span>Atención al estudiante</span><h1>Control de asistencia</h1><p>Registra la asistencia, tardanza o inasistencia de cada cita confirmada.</p></div><div class="avatar">AT</div></header>
+    <div class="dashboard-content">
+      <div th:replace="~{fragments/ui :: alerts}"></div>
+      <section class="stats-grid stats-three">
+        <article class="stat"><i>▦</i><div><small>Reservas totales</small><strong th:text="${#lists.size(reservas)}">0</strong></div></article>
+        <article class="stat"><i>◷</i><div><small>Programadas hoy</small><strong th:text="${hoy}">0</strong></div></article>
+        <article class="stat"><i>✓</i><div><small>Confirmadas</small><strong th:text="${confirmadas}">0</strong></div></article>
+        <article class="stat"><i>●</i><div><small>Procesadas</small><strong th:text="${atendidas}">0</strong></div></article>
+      </section>
+      <section class="panel">
+        <header class="panel-header"><div><h2>Reservas registradas</h2><p>Selecciona asistencia, tardanza o inasistencia.</p></div></header>
+        <div class="panel-body table-wrap">
+          <table class="data-table" th:if="${!#lists.isEmpty(reservas)}">
+            <thead><tr><th>Estudiante</th><th>Código</th><th>Asesoría</th><th>Fecha y hora</th><th>Reserva</th><th>Control</th></tr></thead>
+            <tbody><tr th:each="reserva : ${reservas}">
+              <td th:text="${reserva.estudiante.nombreCompleto()}">Estudiante</td><td th:text="${reserva.estudiante.codigoAlumno}">Código</td><td th:text="${reserva.horario.tipoAsesoria}">Tipo</td><td th:text="|${reserva.horario.fecha} · ${reserva.horario.horaInicio}|">Fecha</td>
+              <td><span class="status" th:classappend="| status-${#strings.toLowerCase(reserva.estado)}|" th:text="${reserva.estado}">Estado</span></td>
+              <td><form class="attendance-form" th:if="${reserva.estaActiva() or reserva.estado.name() == 'ATENDIDA'}" th:action="@{/asistencias/registrar}" method="post"><input type="hidden" name="reservaId" th:value="${reserva.idReserva}"><select name="estado" required><option value="">Resultado</option><option value="ASISTIO">Asistió</option><option value="TARDANZA">Tardanza</option><option value="INASISTENCIA">Inasistencia</option></select><button class="button button-primary button-small" type="submit">Guardar</button></form><span th:unless="${reserva.estaActiva() or reserva.estado.name() == 'ATENDIDA'}">No disponible</span></td>
+            </tr></tbody>
+          </table>
+          <div class="empty-state" th:if="${#lists.isEmpty(reservas)}"><i>✓</i><strong>No existen reservas registradas</strong></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

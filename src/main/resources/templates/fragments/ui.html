@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+  <header class="public-header" th:fragment="publicHeader">
+    <div class="container header-inner">
+      <a class="brand" th:href="@{/}"><span class="brand-mark">I</span><span><strong>ICPNA</strong><small>Reserva de asesorías</small></span></a>
+      <button class="menu-toggle" type="button" data-menu-button aria-label="Abrir menú">☰</button>
+      <nav class="public-nav" data-menu>
+        <a th:href="@{/#beneficios}">Beneficios</a>
+        <a th:href="@{/#proceso}">Cómo reservar</a>
+        <a class="button button-primary" sec:authorize="isAnonymous()" th:href="@{/login}">Iniciar sesión</a>
+        <a class="button button-primary" sec:authorize="isAuthenticated()" th:href="@{/acceso}">Ir a mi panel</a>
+      </nav>
+    </div>
+  </header>
+
+  <aside class="sidebar" th:fragment="sidebar(active)">
+    <a class="brand brand-inverse" th:href="@{/acceso}"><span class="brand-mark">I</span><span><strong>ICPNA</strong><small>Reserva de asesorías</small></span></a>
+    <button class="sidebar-close" type="button" data-sidebar-close aria-label="Cerrar menú">×</button>
+    <div class="profile-card"><span class="profile-icon">I</span><div><small>Sesión activa</small><strong sec:authentication="name">usuario</strong></div></div>
+    <nav class="sidebar-nav">
+      <a th:href="@{/acceso}" th:classappend="${active == 'inicio'} ? ' active'">⌂ Mi panel</a>
+      <a sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{/estudiantes}" th:classappend="${active == 'estudiantes'} ? ' active'">♙ Estudiantes</a>
+      <a sec:authorize="hasRole('ESTUDIANTE')" th:href="@{/estudiantes/mi-panel}" th:classappend="${active == 'estudiantes'} ? ' active'">♙ Mis asesorías</a>
+      <a sec:authorize="hasAnyRole('COORDINADOR','ADMINISTRADOR')" th:href="@{/coordinacion}" th:classappend="${active == 'coordinacion'} ? ' active'">▦ Horarios y asesores</a>
+      <a sec:authorize="hasAnyRole('PERSONAL_ADMINISTRATIVO','ADMINISTRADOR')" th:href="@{/asistencias}" th:classappend="${active == 'asistencias'} ? ' active'">✓ Control de asistencia</a>
+      <a sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{/administracion}" th:classappend="${active == 'administracion'} ? ' active'">⌁ Administración</a>
+    </nav>
+    <div class="session-actions">
+      <span class="database-badge">● Acceso protegido</span>
+      <form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Cerrar sesión →</button></form>
+    </div>
+  </aside>
+
+  <div th:fragment="alerts">
+    <div class="alert alert-success" th:if="${success}"><span>✓</span><p th:text="${success}">Operación completada</p></div>
+    <div class="alert alert-error" th:if="${error}"><span>!</span><p th:text="${error}">Ocurrió un error</p></div>
+  </div>
+
+  <footer class="site-footer" th:fragment="footer">
+    <div class="container footer-inner">
+      <a class="brand" th:href="@{/}"><span class="brand-mark">I</span><span><strong>ICPNA</strong><small>Reserva de asesorías</small></span></a>
+      <p>Speaking · Writing · Orientación administrativa.</p>
+      <small>© 2026 Instituto Cultural Peruano Norteamericano</small>
+    </div>
+  </footer>
+</body>
+</html>

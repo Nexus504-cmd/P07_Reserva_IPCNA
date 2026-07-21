@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Asesor académico | Reservas ICPNA</title><link rel="stylesheet" th:href="@{/css/app.css}"><script defer th:src="@{/js/app.js}"></script></head>
+<body class="dashboard-page">
+  <div th:replace="~{fragments/ui :: sidebar('coordinacion')}"></div><button class="sidebar-overlay" data-sidebar-overlay></button>
+  <main class="dashboard-main"><header class="dashboard-header"><button class="mobile-menu" data-sidebar-open>☰</button><div><span>Equipo académico ICPNA</span><h1 th:text="${asesor == null ? 'Nuevo asesor' : 'Editar asesor'}">Asesor</h1><p>Completa la información del docente o tutor responsable de las asesorías.</p></div></header>
+    <div class="dashboard-content"><section class="panel form-panel"><header class="panel-header"><div><h2>Información del asesor</h2><p>El correo institucional debe ser único.</p></div></header><div class="panel-body">
+      <form th:action="@{/coordinacion/asesores/guardar}" method="post">
+        <input th:if="${asesor != null}" type="hidden" name="id" th:value="${asesor.idAsesor}">
+        <div class="form-grid">
+          <label>Nombres<input name="nombres" required maxlength="80" th:value="${asesor == null ? '' : asesor.nombres}"></label>
+          <label>Apellidos<input name="apellidos" required maxlength="80" th:value="${asesor == null ? '' : asesor.apellidos}"></label>
+          <label>Especialidad<input name="especialidad" required maxlength="50" th:value="${asesor == null ? '' : asesor.especialidad}"></label>
+          <label>Correo<input name="correo" type="email" required maxlength="100" th:value="${asesor == null ? '' : asesor.correo}"></label>
+          <label class="field-full">Teléfono<input name="telefono" maxlength="15" th:value="${asesor == null ? '' : asesor.telefono}"></label>
+        </div>
+        <div class="form-actions"><a class="button button-ghost" th:href="@{/coordinacion}">Cancelar</a><button class="button button-primary" type="submit">Guardar asesor</button></div>
+      </form>
+    </div></section></div>
+  </main>
+</body>
+</html>

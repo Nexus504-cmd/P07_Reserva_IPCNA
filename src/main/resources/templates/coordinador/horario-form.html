@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Horario de asesoría | Reservas ICPNA</title><link rel="stylesheet" th:href="@{/css/app.css}"><script defer th:src="@{/js/app.js}"></script></head>
+<body class="dashboard-page">
+  <div th:replace="~{fragments/ui :: sidebar('coordinacion')}"></div><button class="sidebar-overlay" data-sidebar-overlay></button>
+  <main class="dashboard-main"><header class="dashboard-header"><button class="mobile-menu" data-sidebar-open>☰</button><div><span>Programación académica</span><h1 th:text="${horario == null ? 'Nueva asesoría' : 'Editar asesoría'}">Horario</h1><p>Publica sesiones de Speaking, Writing u orientación administrativa.</p></div></header>
+    <div class="dashboard-content"><section class="panel form-panel"><header class="panel-header"><div><h2>Información del horario</h2><p>Verifica la disponibilidad del asesor antes de confirmar.</p></div></header><div class="panel-body">
+      <form th:action="@{/coordinacion/horarios/guardar}" method="post">
+        <input th:if="${horario != null}" type="hidden" name="id" th:value="${horario.idHorario}">
+        <div class="form-grid">
+          <label>Fecha<input name="fecha" type="date" required th:value="${horario == null ? '' : horario.fecha}"></label>
+          <label>Sede<input name="sede" required maxlength="50" th:value="${horario == null ? '' : horario.sede}"></label>
+          <label>Hora de inicio<input name="horaInicio" type="time" required th:value="${horario == null ? '' : horario.horaInicio}"></label>
+          <label>Hora de fin<input name="horaFin" type="time" required th:value="${horario == null ? '' : horario.horaFin}"></label>
+          <label>Tipo de asesoría<select name="tipoAsesoria"><option value="SPEAKING" th:selected="${horario != null and horario.tipoAsesoria.name() == 'SPEAKING'}">Speaking</option><option value="WRITING" th:selected="${horario != null and horario.tipoAsesoria.name() == 'WRITING'}">Writing</option><option value="ADMINISTRATIVA" th:selected="${horario != null and horario.tipoAsesoria.name() == 'ADMINISTRATIVA'}">Administrativa</option></select></label>
+          <label>Modalidad<select name="modalidad"><option value="PRESENCIAL" th:selected="${horario == null or horario.modalidad.name() == 'PRESENCIAL'}">Presencial</option><option value="VIRTUAL" th:selected="${horario != null and horario.modalidad.name() == 'VIRTUAL'}">Virtual</option></select></label>
+          <label>Cupos totales<input name="cuposTotales" type="number" min="1" required th:value="${horario == null ? 1 : horario.cuposTotales}"></label>
+          <label>Asesor<select name="asesorId" required><option value="">Selecciona un asesor</option><option th:each="asesor : ${asesores}" th:value="${asesor.idAsesor}" th:selected="${horario != null and horario.asesor.idAsesor == asesor.idAsesor}" th:text="|${asesor.nombreCompleto()} · ${asesor.especialidad}|">Asesor</option></select></label>
+        </div>
+        <div class="form-actions"><a class="button button-ghost" th:href="@{/coordinacion}">Cancelar</a><button class="button button-primary" type="submit">Publicar asesoría</button></div>
+      </form>
+    </div></section></div>
+  </main>
+</body>
+</html>

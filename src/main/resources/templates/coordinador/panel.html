@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coordinación académica | Reservas ICPNA</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"><script defer th:src="@{/js/app.js}"></script>
+</head>
+<body class="dashboard-page">
+  <div th:replace="~{fragments/ui :: sidebar('coordinacion')}"></div><button class="sidebar-overlay" data-sidebar-overlay></button>
+  <main class="dashboard-main">
+    <header class="dashboard-header"><button class="mobile-menu" data-sidebar-open>☰</button><div><span>Coordinación</span><h1>Horarios y asesores</h1><p>Administra la oferta académica del sistema.</p></div><div class="avatar">C</div></header>
+    <div class="dashboard-content">
+      <div th:replace="~{fragments/ui :: alerts}"></div>
+      <section class="stats-grid">
+        <article class="stat"><i>▦</i><div><small>Horarios registrados</small><strong th:text="${#lists.size(horarios)}">0</strong></div></article>
+        <article class="stat"><i>✓</i><div><small>Horarios disponibles</small><strong th:text="${horariosDisponibles}">0</strong></div></article>
+        <article class="stat"><i>♙</i><div><small>Asesores registrados</small><strong th:text="${#lists.size(asesores)}">0</strong></div></article>
+        <article class="stat"><i>●</i><div><small>Asesores activos</small><strong th:text="${asesoresActivos}">0</strong></div></article>
+      </section>
+      <div class="split-grid">
+        <section class="panel">
+          <header class="panel-header"><div><h2>Gestión de horarios</h2><p>Organiza la oferta de asesorías por fecha, sede y modalidad.</p></div><a class="button button-primary button-small" th:href="@{/coordinacion/horarios/nuevo}">+ Nueva asesoría</a></header>
+          <div class="panel-body item-list">
+            <article class="management-row" th:each="horario : ${horarios}">
+              <div><h3 th:text="|${horario.tipoAsesoria} · ${horario.fecha}|">Horario</h3><p th:text="|${horario.horaInicio}–${horario.horaFin} · ${horario.sede} · ${horario.asesor.nombreCompleto()}|">Detalle</p><small th:text="|${horario.cuposDisponibles}/${horario.cuposTotales} cupos · ${horario.estado}|">Estado</small></div>
+              <div class="row-actions"><a class="icon-button" th:href="@{|/coordinacion/horarios/${horario.idHorario}/editar|}" aria-label="Editar">✎</a><form th:action="@{|/coordinacion/horarios/${horario.idHorario}/cancelar|}" method="post" data-confirm="¿Cancelar esta asesoría?"><button class="icon-button" type="submit" aria-label="Cancelar">⊘</button></form><form th:action="@{|/coordinacion/horarios/${horario.idHorario}/eliminar|}" method="post" data-confirm="¿Eliminar definitivamente este horario?"><button class="icon-button" type="submit" aria-label="Eliminar">⌫</button></form></div>
+            </article>
+            <div class="empty-state" th:if="${#lists.isEmpty(horarios)}"><strong>No existen horarios próximos</strong></div>
+          </div>
+        </section>
+        <section class="panel">
+          <header class="panel-header"><div><h2>Asesores académicos</h2><p>Administra tutores y especialidades de Speaking y Writing.</p></div><a class="button button-primary button-small" th:href="@{/coordinacion/asesores/nuevo}">+ Nuevo asesor</a></header>
+          <div class="panel-body item-list">
+            <article class="management-row" th:each="asesor : ${asesores}">
+              <div><h3 th:text="${asesor.nombreCompleto()}">Asesor</h3><p th:text="|${asesor.especialidad} · ${asesor.correo}|">Detalle</p><small th:text="${asesor.estado}">Estado</small></div>
+              <div class="row-actions"><a class="icon-button" th:href="@{|/coordinacion/asesores/${asesor.idAsesor}/editar|}" aria-label="Editar">✎</a><form th:action="@{|/coordinacion/asesores/${asesor.idAsesor}/desactivar|}" method="post" data-confirm="¿Desactivar este asesor?"><button class="icon-button" type="submit" aria-label="Desactivar">⊘</button></form><form th:action="@{|/coordinacion/asesores/${asesor.idAsesor}/eliminar|}" method="post" data-confirm="¿Eliminar definitivamente este asesor?"><button class="icon-button" type="submit" aria-label="Eliminar">⌫</button></form></div>
+            </article>
+            <div class="empty-state" th:if="${#lists.isEmpty(asesores)}"><strong>No existen asesores</strong></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

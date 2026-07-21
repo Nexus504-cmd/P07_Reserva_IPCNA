@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estudiantes | Reservas ICPNA</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"><script defer th:src="@{/js/app.js}"></script>
+</head>
+<body class="dashboard-page">
+  <div th:replace="~{fragments/ui :: sidebar('estudiantes')}"></div><button class="sidebar-overlay" data-sidebar-overlay></button>
+  <main class="dashboard-main">
+    <header class="dashboard-header"><button class="mobile-menu" data-sidebar-open>☰</button><div><span>Comunidad estudiantil</span><h1>Estudiantes registrados</h1><p>Selecciona un estudiante para consultar horarios y gestionar sus reservas.</p></div><div class="avatar">ST</div></header>
+    <div class="dashboard-content">
+      <div th:replace="~{fragments/ui :: alerts}"></div>
+      <div class="split-grid student-management">
+        <section class="panel">
+          <header class="panel-header"><div><h2>Nuevo estudiante</h2><p>Registra sus datos personales e identificación institucional.</p></div></header>
+          <div class="panel-body">
+            <form th:action="@{/estudiantes}" method="post">
+              <div class="form-grid">
+                <label>Usuario<input name="username" required maxlength="50"></label>
+                <label>Contraseña inicial<input name="contrasena" type="password" required minlength="8" autocomplete="new-password"></label>
+                <label>Código de alumno<input name="codigoAlumno" required maxlength="20"></label>
+                <label>Nombres<input name="nombres" required maxlength="80"></label>
+                <label>Apellidos<input name="apellidos" required maxlength="80"></label>
+                <label>Correo<input name="correo" type="email" required maxlength="100"></label>
+                <label>Teléfono<input name="telefono" maxlength="15"></label>
+              </div>
+              <div class="form-actions"><button class="button button-primary" type="submit">Registrar estudiante</button></div>
+            </form>
+          </div>
+        </section>
+        <section class="panel">
+          <header class="panel-header"><div><h2>Estudiantes disponibles</h2><p th:text="|${#lists.size(estudiantes)} estudiantes registrados.|">Registros</p></div></header>
+          <div class="panel-body item-list">
+            <article class="management-row" th:each="estudiante : ${estudiantes}">
+              <div><h3 th:text="${estudiante.nombreCompleto()}">Estudiante</h3><p th:text="|${estudiante.codigoAlumno} · ${estudiante.correo}|">Datos</p><small th:text="|Usuario: ${estudiante.usuario.username}|">Usuario</small></div>
+              <a class="button button-primary button-small" th:href="@{|/estudiantes/${estudiante.idEstudiante}|}">Ver horarios y reservas</a>
+            </article>
+            <div class="empty-state" th:if="${#lists.isEmpty(estudiantes)}"><i>ST</i><strong>Aún no hay estudiantes registrados</strong><p>Completa el formulario para agregar el primero.</p></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
