@@ -1,6 +1,4 @@
 -- =============================================================
--- MIGRACIÓN V4 -> V5: ACCESO CON USUARIO Y CONTRASEÑA
--- Ejecutar solo si ya existe una base creada con la versión V4.
 -- Todos los usuarios existentes reciben temporalmente: Icpna2026*
 -- =============================================================
 

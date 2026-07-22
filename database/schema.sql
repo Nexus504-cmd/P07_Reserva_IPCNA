@@ -1,6 +1,5 @@
 -- =============================================================
 -- ESQUEMA MYSQL 8 - SISTEMA DE RESERVAS ICPNA
--- Ejecutar dentro de la base de datos icpna_reservas.
 -- =============================================================
 
 CREATE TABLE IF NOT EXISTS usuario (
